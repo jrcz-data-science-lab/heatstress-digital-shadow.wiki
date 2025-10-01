@@ -51,11 +51,15 @@ Use the `Rasterize` function (Raster -> Conversion -> Rasterize) and select the 
 
 The process is similar to the buildings one but with one additional step. The buildings are polygons while the trees are points. This means that they do not have an area. To fix that we create a buffer. Use the `Buffer` function (Vector -> Geoprocessing -> Buffer) and for a radius put something like 3 meters (supposed average on tree sizes in urban areas). This would create a layer in which the points are now converted to polygons with radius of 3 meters (not perfect but it's approximation).
 
-Use the `Rasterize` function (Raster -> Conversion -> Rasterize) and select the new tree-polygon layer (**NOTE: Make sure this is the polygon layer of the trees and not the points**). Except the layer select that the burn-in value should be 1, use geographical units (not pixels) and for height and width put 1 (this means retain the original dimensions basically). This would create a new layer that would be referred here as `tree-mask`
+Use the `Rasterize` function (Raster -> Conversion -> Rasterize) and select the new tree-polygon layer (**NOTE: Make sure this is the polygon layer of the trees and not the points**). Except the layer select that the burn-in value should be 1, use geographical units (not pixels) and for height and width put 1 (this means retain the original dimensions basically). This would create a new layer that would be referred here as `trees-mask`
 
 ## Extract height from the masks
 
+Using the raster calculator we can extract the height of the trees and buildings. Open the raster calculator and in the equation write `"corrected DSM-DTM" * ("buildings-mask" = 1)` in order to create a new layer that contains only the buildings. To create such layer for the trees do `"corrected DSM-DTM" * ("trees-mask" = 1)`.
 
+## Creating a grid and basic zonal statistics
+
+Using the Processing toolbox search for a grid and create a grid. The grid type should be rectangle and the extend should be the layer "corrected DSM-DTM". As dimensions the width/horizontal side should be 140m and the vertical 280m (based on the standard). After that 
 
 
 
