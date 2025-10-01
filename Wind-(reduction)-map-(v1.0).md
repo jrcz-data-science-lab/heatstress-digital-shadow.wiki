@@ -55,11 +55,33 @@ Use the `Rasterize` function (Raster -> Conversion -> Rasterize) and select the 
 
 ## Extract height from the masks
 
-Using the raster calculator we can extract the height of the trees and buildings. Open the raster calculator and in the equation write `"corrected DSM-DTM" * ("buildings-mask" = 1)` in order to create a new layer that contains only the buildings. To create such layer for the trees do `"corrected DSM-DTM" * ("trees-mask" = 1)`.
+Using the raster calculator we can extract the height of the trees and buildings. Open the raster calculator and in the equation write `"corrected DSM-DTM" * ("buildings-mask" = 1)` in order to create a new layer that contains only the buildings - referred to as `buildings-height`. To create such layer for the trees do `"corrected DSM-DTM" * ("trees-mask" = 1)` - referred to as `trees-height`.
 
 ## Creating a grid and basic zonal statistics
 
-Using the Processing toolbox search for a grid and create a grid. The grid type should be rectangle and the extend should be the layer "corrected DSM-DTM". As dimensions the width/horizontal side should be 140m and the vertical 280m (based on the standard). After that 
+Using the Processing toolbox search for a grid and create a grid. The grid type should be rectangle and the extend should be the layer "corrected DSM-DTM". As dimensions the width/horizontal side should be 140m and the vertical 280m (based on the standard). 
+
+After the grid is created, again in the Processing toolbox search for Zonal Statistics. Now unfortunately for each action in relation to zonal statistics another layer will get created so make sure to change always the base/input layer to the newest one. For example for the buildings, add input layer of the grid, raster layer is the `buildings-height`, a prefix ("buildings_height_") and the stats should be [sum, count, mean].
+
+For the trees then, add input layer of the resulting zonal statistic layer from the buildings, raster layer is the `trees-height`, a prefix ("trees_height_") and the stats should be [sum, count, mean].
+
+NOTE: If something looks suspicious you can go in properties of the grid/zonal stats layer and use rule base symbology for specific grid id
+
+## Normalize/Correct mean heights
+
+For both buildings and trees (specifically the means) you need to normalize the heights. By normalizing it means that for example if a cell has a buildings_height_mean lower than 5 but higher than 0, the mean should be equal to 5. This is the same for trees, but it is 3 instead. This can be achieved via an if statement in the Field calculator (accessible via Properties -> Field Attributes).
+
+## Aspect calculation
+
+Using the Aspect function by GDAL (Raster -> Analysis -> Aspect) we can calculate the aspect of each object a.k.a in which direction it is facing. The aspect would be calculated in degrees from 0-360 degrees. GDAL works with true north (0 deg), so north would be between 315-45, east between 45-135, south between 135-225, west between 225-315. Based on that via the raster calculator you can make a primitive switch that separates the aspect layer into the values 1, 2, 3, 4 per each direction instead of dealing with so many values. Then from the symbology part choose singleband pseudocolour and validate that you indeed see something similar to the screenshot:
+
+<img width="1638" height="960" alt="image" src="https://github.com/user-attachments/assets/3596cf18-b465-48c2-a18d-029b5f0c0267" />
+
+## Separating each direction per object type
+
+
+
+
 
 
 
