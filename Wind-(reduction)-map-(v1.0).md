@@ -73,15 +73,33 @@ For both buildings and trees (specifically the means) you need to normalize the 
 
 ## Aspect calculation
 
-Using the Aspect function by GDAL (Raster -> Analysis -> Aspect) we can calculate the aspect of each object a.k.a in which direction it is facing. The aspect would be calculated in degrees from 0-360 degrees. GDAL works with true north (0 deg), so north would be between 315-45, east between 45-135, south between 135-225, west between 225-315. Based on that via the raster calculator you can make a primitive switch that separates the aspect layer into the values 1, 2, 3, 4 per each direction instead of dealing with so many values. Then from the symbology part choose singleband pseudocolour and validate that you indeed see something similar to the screenshot:
+Using the Aspect function by GDAL (Raster -> Analysis -> Aspect) we can calculate the aspect of each object a.k.a in which direction it is facing. The aspect would be calculated in degrees from 0-360 degrees. GDAL works with true north (0 deg), so north would be between 315-45, east between 45-135, south between 135-225, west between 225-315. Based on that via the raster calculator you can make a primitive switch that separates the aspect layer into the values 1, 2, 3, 4 per each direction instead of dealing with so many values. Then from the `symbology` part choose singleband pseudocolour and validate that you indeed see something similar to the screenshot:
 
-<img width="1638" height="960" alt="image" src="https://github.com/user-attachments/assets/3596cf18-b465-48c2-a18d-029b5f0c0267" />
+<img width="1486" height="622" alt="image" src="https://github.com/user-attachments/assets/5a3b3d72-f6b0-4298-91fd-0ee751d383f3" />
 
-## Separating each direction per object type
+## Separating aspect directions per object type
 
+Unfortunately a tedious process begins of separating each aspect direction (NESW) by each object type (trees and buildings). The process is simple but must be repeated multiple times - about 8 if you have no mistakes. For this process the `Raster calculator` would be used. In order to get the north facing area of all the trees the calculation should be `(aspect-separated = 1) * (trees-mask = 1)`. If  you want the buildings, you change the trees-mask with the buildings mask. If you want instead east, you change the `aspect-separated` to 2. In the end you should have 8 new layers (4 with buildings and 4 with trees).
 
+## Calculating the number of objects in a cell
 
+If you take a closer look in the map you will see it's a top down view. Therefore you would be able to see that the aspect is technically measured by the roof and you'll see something like in the drawing below.
 
+<img width="2606" height="738" alt="image" src="https://github.com/user-attachments/assets/6a2463e3-a043-4eb6-a0e1-cbe4bd0b8f88" />
 
+We are taking the aspect in order to calculate the frontal area which can be seen with Af on the illustration below by the paper by MacDonald. For this we need the height and length of the exposed side. 
 
+<img width="1570" height="710" alt="image" src="https://github.com/user-attachments/assets/f516f1cf-57ab-4636-a119-b658d42fb02f" />
+
+The height is determined already by calculating the mean height in each cell for the buildings and trees. We however as of now have no better way to determine which side is exposed and what is the length. Instead using the aspect we get the area of a roof. The area however if purely summed up is in squared meters. If we follow the measurement units we are going to need instead just meters. The easiest solution is to just take the square root of the frontal area (taking all of the area as a square).
+
+However we can make a closer estimation by taking the square root of the product of the frontal area by the number of buildings or trees respectively. For that we need to count the number of trees/buildings in each cell.
+
+### Calculating the number of trees in the grid
+
+Using the processing toolbox search for the `Count points in polygon` function. Once selected choose the last zonal layer you did (in order to persist all variables needed there) and the tree points layer from earlier. Change the count field number to something meaningful like `tree_count`. This would then return a new layer which would contain all of the previous zonal stats + the new `tree_count` feature.
+
+### Calculating the number of buildings in the grid
+
+Since the buildings are not point but polygons we cannot immediately count them. They require one additional step which is using the `Centroids` function (Vector -> Geometry tools -> Centroids). As an input layer put the buildings polygon layer. This would then create a new layer with points which are going to be the centres of the polygons, which in turn can be counted just like the number of trees in the grid. 
 
