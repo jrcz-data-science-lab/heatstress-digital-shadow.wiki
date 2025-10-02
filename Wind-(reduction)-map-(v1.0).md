@@ -5,7 +5,7 @@ In order to generate the wind reduction map there are a couple of prerequisites.
 * [DSM](https://www.arcgis.com/home/item.html?id=9039d4ec38ed444587c46f8689f0435e) (Digital Surface Model) AHN3 Map w/ 0.5m raster
 * [DTM](https://www.arcgis.com/home/item.html?id=9039d4ec38ed444587c46f8689f0435e) (Digital Terrain Model) AHN3 Map w/ 0.5m raster
 
-# Steps to reproduce
+# Data preparation steps
 
 ## Preparing the height layers
 
@@ -81,6 +81,10 @@ Using the Aspect function by GDAL (Raster -> Analysis -> Aspect) we can calculat
 
 Unfortunately a tedious process begins of separating each aspect direction (NESW) by each object type (trees and buildings). The process is simple but must be repeated multiple times - about 8 if you have no mistakes. For this process the `Raster calculator` would be used. In order to get the north facing area of all the trees the calculation should be `(aspect-separated = 1) * (trees-mask = 1)`. If  you want the buildings, you change the trees-mask with the buildings mask. If you want instead east, you change the `aspect-separated` to 2. In the end you should have 8 new layers (4 with buildings and 4 with trees).
 
+## Calculating the frontal area
+
+After the aspect is separated by building and direction, choose one direction for simplicity (preferably the one in which the final wind would blow e.g. west) and using the zonal statistics calculate the only the count of the frontal area for that direction for both trees and buildings. You should end up having two new features in your latest zonal layer.
+
 ## Calculating the number of objects in a cell
 
 If you take a closer look in the map you will see it's a top down view. Therefore you would be able to see that the aspect is technically measured by the roof and you'll see something like in the drawing below.
@@ -102,4 +106,72 @@ Using the processing toolbox search for the `Count points in polygon` function. 
 ### Calculating the number of buildings in the grid
 
 Since the buildings are not point but polygons we cannot immediately count them. They require one additional step which is using the `Centroids` function (Vector -> Geometry tools -> Centroids). As an input layer put the buildings polygon layer. This would then create a new layer with points which are going to be the centres of the polygons, which in turn can be counted just like the number of trees in the grid. 
+
+# Calculations
+
+If you have always used the newest zonal layer you should at least have the following features to proceed:
+
+* Mean height of trees in a cell (corrected)
+* Mean height of buildings in a cell (corrected)
+* Frontal area (of any direction) of buildings in a cell
+* Frontal area (of any direction) of trees in a cell
+* Count of points of buildings in a cell
+* Count of points of trees in a cell
+
+If any of those are missing go back and check what you are missing and redo the step.
+
+## Approximation of the total length of the frontal facing side
+
+For both trees and the buildings new features need to be created in order to approximate the length of the front facing area. For this use `sqrt(frontal-area-count-trees/buildings * count-trees/buildings)` and name those features in like `fa_b_side` or `fa_t_side` depending on the object.
+
+## Total frontal area
+
+For both trees and the buildings new features need to be created to calculate the full frontal area for both buildings and trees. For this use `fa_b/t_side * mean-height-trees/buildings`
+
+## Calculating the lambda's
+
+There are at least three lambdas that you must calculate. Lambda for buildings and trees is calculated by `total_fa_b/t / (280 * 140)`. The 280 * 140 comes from the area of the cell.
+
+Final corrected lambda is calculated by `lambda_buildings * 0.6 + lambda_trees * 0.3 + 0.015`. To determine whether you are on the right route the maximum values should be up to 0.24 (if it is below that it's fine).
+
+## Determining the next values
+
+Based on the lambda make a couple of if statements to determine the next values. Follow the table to determine the value for each feature based on the lambda. Use the lower threshold for higher variability since we approximated a lot of things.
+
+<img width="1476" height="396" alt="image" src="https://github.com/user-attachments/assets/a4dad5ab-d7d3-41e2-9e21-0793bd618085" />
+
+## Calculations for pedestrian levels
+
+Do the following equations:
+<img width="1420" height="278" alt="image" src="https://github.com/user-attachments/assets/469e863d-94a7-4041-bf51-865ccf292c38" />
+
+Should be translated approximately to the following*:
+
+- * u_60 is 1.3084 u_10 (so treat it just as 1.3084)
+
+Uzw = u_60 * (ln(("Zw/H"-"d/H")/"Z0/H"))/ (ln((60-"d/H")/"Z0/H"))
+
+U* = 0.4*u_60/(ln((60-"d/H")/"Z0/H"))
+
+Uh = (-"u*")/"B" * ln(("A/H" + "B"*"Zw/H") / ("A/H" + "B"*"building_height_corr")) + "u_zw"
+
+U1.2 = "u_h" * exp(9.8 * lambda_west * ((1.2/"building_height_corr")-1))
+
+If there is null value anywhere for `U1.2` replace the null with 0.6350
+
+## Final calculation
+
+If you stop up until now this would be a wind reduction map. To determine the wind map instead get the wind speed from a KNMI station for specific date. After this in KNMI is the the FG feature. This is in 1 m/s instead of 0.1 m/s. Therefore divide the FG feature by 10. Also since this is the average for the day, make sure to multiple it by 1.2 (because supposedly during daytime it should be higher than in nighttime).
+
+So it should be something like  (fg/10*1.2) * (("u_1.2" -  0.0796) * 0.9175 + 0.1254)
+
+# Visualization
+
+After this final calculation is done, the final result can be visualized by putting the grid above of the DSM or the DSM-DTM map. Then on the grid go to properties -> Symbology -> Value (chose the geschaalde_u_1.2_corr) -> Color ramp (choose two colors and make sure to add transparency about 50%) and then chose a mod like equal count or whatever you prefer. After you click ok you should see where the wind is highest and where it was reduced.
+
+<img width="1782" height="1374" alt="image" src="https://github.com/user-attachments/assets/da8095ce-1e23-409f-a71a-d0a01c2f4a1b" />
+
+
+
+
 
