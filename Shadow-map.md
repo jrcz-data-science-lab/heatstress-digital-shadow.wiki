@@ -29,6 +29,8 @@ To install Astral, one must be very careful to install it not towards the "gener
 
 To determine how a shadow falls over an area, the azimuth and the altitude of the sun in relation to the Earth are needed. In an oversimplified manner, it could be said that the Azimuth is the angle between the true north and the star (Sun), while the altitude is the angle between the observer (for example a building) and the star (a.k.a how "high" the sun is).
 
+<img width="1200" height="630" alt="image" src="https://github.com/user-attachments/assets/1d9ad070-b753-4566-a084-2a5f05f3eacc" />
+
 Their calculation is very fast if the Astral package is used. In order to determine them, the only necessary object is a `LocationInfo` object that gets created based on location, region, latitude, longitude and datetime (e.g. `datetime(2015, 7, 1, 12, 0, 0)`).
 
 Based on that a small function can be created to isolate this process. It can be found within the `cool-neebours-data` repository.
