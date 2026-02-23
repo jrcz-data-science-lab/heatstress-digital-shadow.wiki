@@ -3,6 +3,7 @@
 In order to generate the bowen map there are a couple of prerequisites. The main one is that you have QGIS installed since this is going to be a tutorial following the GUI. Except that you are going to need the following maps:
 
 * [Landgebruikskaart 2018](https://lgn.nl/bestanden)
+* Or Landgebruikskaart 2024
 
 # Literature sources
 
@@ -53,6 +54,22 @@ if("middelburg_lgn2018@1" = 18
  or "middelburg_lgn2018@1" = 27, 
 3, 
 0.4)
+```
+
+Or for the whole of the Netherlands including roads using the 2024 version.
+
+```python
+if(
+"LGN2024@1" = 18 OR
+"LGN2024@1" = 19 OR
+"LGN2024@1" = 26 OR
+"LGN2024@1" = 27 OR
+"LGN2024@1" = 251 OR
+"LGN2024@1" = 252 OR
+"LGN2024@1" = 253,
+3,
+0.4
+)
 ```
 
 After this is completed do not forget to export the finished map.
