@@ -14,6 +14,6 @@ For in depth insight into geo-processes as well as understanding QGIS operations
 - Trees and Buildings are saved as GeoPackages instead of GeoJsons to allow for the calculation of a spatial index.
 - AHN5 dataset used intead of AHN3 as its newer and has consistent extent.
 
-#The position
+# The position
 The Wind reduction pipeline is positioned at the QGIS container as a separate service working independently of the PET map generation service.
 It consists of a main wind_reduction_service which orchestrates the entire pipeline and delegates to sub services for the individual steps.
