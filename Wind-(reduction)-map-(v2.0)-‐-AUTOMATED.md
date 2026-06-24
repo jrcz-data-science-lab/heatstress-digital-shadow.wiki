@@ -39,6 +39,9 @@ The QGIS side is organized into three layers:
 - Utility layer: wraps low-level QGIS operations such as rasterization, masking and spatial calculations
  - This layer is responsible for acting as an interface to qgis. It involves files such as _grid_utils.py_, _layer_utils.py_, _raster_service.py_. They perform the actual low-level functions that execute the gdal/qgis operations.
 
+<img width="1259" height="1081" alt="image" src="https://github.com/user-attachments/assets/9125e92f-4df8-4f07-b474-f4bbdbf64d49" />
+
+
 # Data management notes
 DSM and DTM datasets are relatively large (around 250 MB).  
 For this project scope, static AOI-specific DSM/DTM inputs are stored inside the project data structure under the wind folder. Intermediate layers are generated in a sub-folder containing all intermediate layers and run config.
