@@ -9,6 +9,7 @@ A full-stack geospatial application for visualising urban heat stress in Middelb
 - **Docker** & **Docker Compose** installed
 - **Node.js** (only if running the frontend outside Docker)
 - **Python 3** + pip (only if running the backend outside Docker)
+- **Data Folder** A data folder containing all base starting maps and file structure. (Provided by project manager.)
 
 ---
 
@@ -107,6 +108,8 @@ uvicorn main:app --reload
 ---
 
 ## Data Folder
+
+In order to run the application properly a data folder is needed. This should be provided by the project managers. 
 
 The `data/` directory is bind-mounted into both the QGIS microservice (`/data`) and QGIS Server (`/io/data`). It contains session-specific QGIS project files (`map.qgz`) and computed PET rasters. No manual setup needed — the services create files here at runtime.
 
