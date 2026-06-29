@@ -58,7 +58,13 @@ VITE_CESIUM_ION_TOKEN=your_token_here
 
 ---
 
-## Step 4 — Start All Services
+## Step 4 — Data folder
+
+Make sure you have replaced the standard data folder with the provided data folder before you start the application for the first time. (Contact project manager for folder)
+
+---
+
+## Step 5 — Start All Services
 
 ```bash
 docker compose up -d
