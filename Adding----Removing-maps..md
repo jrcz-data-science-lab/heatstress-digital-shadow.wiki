@@ -8,7 +8,7 @@
 2. Import your map into the QGIS file and save.
    - Don't worry about the other layers — you can just select **"Keep unavailable layers"**.
 3. The layer you are importing must always be placed in the `server` folder — the same folder where `starting-map.qgz` is located.
-4. Add the layer to the [qgisLayers.ts](../frontend/src/features/wms-overlay/lib/qgisLayers.ts) file like this:
+4. Add the layer to the code in [qgisLayers.ts](../frontend/src/features/wms-overlay/lib/qgisLayers.ts) file like this:
 
    ```ts
    { id: "layer_name", label: "label_name" },
