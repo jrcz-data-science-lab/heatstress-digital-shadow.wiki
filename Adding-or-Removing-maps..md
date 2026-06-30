@@ -27,3 +27,9 @@ Follow the same process:
 
 1. Follow the standard QGIS steps for adding a WFS/WMS layer.
 2. Then repeat the same steps listed above (import, add to `qgisLayers.ts`, apply style, clear session folder, restart containers).
+
+
+## Removing a map.
+
+To remove a map simply remove the map from the starting map and restart all services.
+
